@@ -40,14 +40,22 @@
 <body>
 <header>
   <h1>myhomeai 拼豆图片转图纸工具</h1>
-  <p>单文件本地网页 · 图片不离开你的浏览器 · 30×30 板 · 16 色（+ 空位）· 生成可粘贴到 ziston PerlerBeads 存档框的 <code>P:</code> 代码</p>
+  <p>单文件本地网页 · 图片不离开你的浏览器 · 30×30 板 · 16 色（+ 空位）· 默认「房间灯光观感色」预览与匹配 · 生成可粘贴到 ziston PerlerBeads 存档框的 <code>P:</code> 代码</p>
 </header>
 <main>
   <section>
     <div class="card">
-      <h2>1) 选择图片</h2>
+      <h2>1) 选择图片与颜色模式</h2>
       <div class="row">
         <input id="file" type="file" accept="image/*">
+      </div>
+      <div class="row">
+        <label>预览 / 匹配颜色
+          <select id="colorMode" title="切换预览、色板、下载 PNG 与 CIELAB 匹配所使用的 16 色">
+            <option value="lit" selected>游戏内观感 · 房间灯光校准（默认）</option>
+            <option value="raw">原始色卡 · 材质原色 16 色</option>
+          </select>
+        </label>
       </div>
       <div class="row">
         <label>适配方式
@@ -68,7 +76,7 @@
         <button id="resetOri" class="small">重置方向</button>
       </div>
       <div class="hint" id="imgInfo">选一张图片开始（本工具不会上传图片）。</div>
-      <div class="small-note">预览使用拼豆台自带 16 色的原始材质色；游戏内受暖光/阴影影响看起来会略有偏差，以实际拼豆为准。已改用 CIELAB 感知色彩距离匹配，避免肤色/渐变偏色。</div>
+      <div class="small-note" id="colorNote">默认的<b>游戏内观感色</b>是从同一世界的 Unity 渲染图里逐格采样 16 格色盘得到的“房间灯光下实际看到”的颜色（已含暖光、阴影与色调映射），不是材质原色。预览、色板、下载的 PNG 与 CIELAB 感知色距匹配都以当前选定的色板为准；切到「原始色卡」可对照材质原色（旧版显示）。不同站位/视角、VR 眼适应和显示器会让实机观感略有差异，以实际拼豆为准。</div>
       <div class="preview-wrap"><canvas id="preview" width="660" height="660"></canvas></div>
       <div id="status"></div>
       <div class="palette" id="palette"></div>
@@ -83,6 +91,7 @@
         <button id="download" class="small">下载 30×30 图纸 PNG</button>
       </div>
       <div class="hint">代码固定 <b>1202 个字符</b>：<code>P:</code> + 1200 位十六进制（30×30 = 900 颗豆，每 3 颗压成 4 位）。</div>
+      <div class="hint"><code>P:</code> 里的 <code>0..15</code> 始终是同一套豆色索引（与色板 legend 的编号一一对应），31=空位。切换颜色模式会按所选色板重新匹配并更新 <code>P:</code> 代码；请复制切换完成后的代码。</div>
     </div>
     <div class="card">
       <h2>在 VRChat 里怎么用</h2>
@@ -96,16 +105,29 @@
       <div class="hint" style="margin-top:8px">本工具需要世界里的拼豆脚本支持 <code>P:</code> 代码（myhomeai 已修改并编译）。它不会上传图片、不需要联网；照片转小图后会自动用拼豆台现有 16 色近似。</div>
     </div>
     <div class="card">
-      <h2>16 色色板（取自 PerlerBeads_Light 预制体）</h2>
+      <h2>16 色色板 · <span id="paletteTitle">当前：游戏内观感（房间灯光校准）</span></h2>
       <div id="legend" class="small-note"></div>
+      <div id="paletteNote" class="small-note" style="margin-top:8px"></div>
     </div>
   </section>
 </main>
 <script>
-const PALETTE = [
+// 两套 16 色色板：index 0..15 始终对应同一颗豆（见 PerlerBeads_Light.prefab / BeadsColors 原顺序）。
+// PALETTE_RAW = 材质原色（拼豆脚本读到的 BeadsColors）；PALETTE_LIT = 房间灯光观感色（校准默认）。
+const PALETTE_RAW_HEX = [
   '#e4e3e4','#d6f05a','#1bdc37','#989e37','#2c2c2c','#ff833f','#a8e7fa','#b062b8',
   '#7b7d7b','#f7f431','#4adbda','#4a49d2','#ca712c','#ffadbd','#f7104a','#e75fc5'
-].map(h=>({hex:h,r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)}));
+];
+const PALETTE_LIT_HEX = [
+  '#6a5135','#5e530d','#12500c','#49390a','#160e06','#782909','#50523b','#50222b',
+  '#42311f','#745807','#204d33','#241932','#5d2505','#794a33','#72070b','#6f3533'
+];
+const makePalette = hs => hs.map(h=>({hex:h,r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)}));
+const PALETTE_RAW = makePalette(PALETTE_RAW_HEX);
+const PALETTE_LIT = makePalette(PALETTE_LIT_HEX);
+let paletteMode = 'lit'; // 默认：游戏内观感（房间灯光校准）；'raw' = 原始材质色卡（旧版显示/匹配）
+let PALETTE = PALETTE_LIT;
+let PALETTE_LAB = [];
 const EMPTY = 31, N = 30, CELLS = N*N;
 let sourceImage = null, sourceName = '';
 let orient = {flipH:false, flipV:false, rot:0}; // rot in {0,90,180,270}
@@ -115,15 +137,28 @@ const $ = id => document.getElementById(id);
 const preview = $('preview'), ctx = preview.getContext('2d');
 const codeEl = $('code'), statusEl = $('status');
 
+function paletteLabel(){ return paletteMode==='lit' ? '游戏内观感（房间灯光校准）' : '原始色卡（材质原色）'; }
+function applyPaletteSelection(){
+  PALETTE = paletteMode==='lit' ? PALETTE_LIT : PALETTE_RAW;
+  PALETTE_LAB = PALETTE.map(c=>srgbToLab(c.r,c.g,c.b)); // CIELAB 匹配跟随当前色板
+  document.body.setAttribute('data-color-mode', paletteMode);
+  buildPaletteUI();
+}
 function buildPaletteUI(){
   const p = $('palette'); p.innerHTML='';
   PALETTE.forEach((c,i)=>{
+    const other = (paletteMode==='lit' ? PALETTE_RAW[i] : PALETTE_LIT[i]).hex;
     const d=document.createElement('div'); d.className='sw';
+    d.title=`索引 ${i} · ${paletteLabel()} ${c.hex}（另一模式 ${other}）`;
     d.innerHTML=`<i style="background:${c.hex}"></i><span>${i} · ${c.hex.slice(1)}</span>`; p.appendChild(d);
   });
-  $('legend').textContent = PALETTE.map((c,i)=>`${i}=${c.hex}`).join('  ');
+  $('legend').textContent = `当前色板：${paletteLabel()} ｜ ` + PALETTE.map((c,i)=>`${i}=${c.hex}`).join('  ');
+  $('paletteTitle').textContent = `当前：${paletteLabel()}`;
+  $('paletteNote').textContent = paletteMode==='lit'
+    ? '当前显示的是房间灯光下的观感色：从同一世界的 Unity 渲染图逐格采样 16 格色盘得到（暖光、阴影、色调映射之后），比材质原色更暗、更暖。预览、下载的 PNG 与 CIELAB 匹配都用这套颜色。'
+    : '当前显示的是材质原色（拼豆台 BeadsColors 原始值，旧版网页的颜色）。它不等于房间灯光下实际看到的颜色——实际豆子通常更暗、更暖；要按灯光观感选豆请切回「游戏内观感」。';
 }
-buildPaletteUI();
+applyPaletteSelection();
 
 $('file').addEventListener('change', e=>{
   const f=e.target.files && e.target.files[0]; if(!f) return;
@@ -144,7 +179,6 @@ function srgbToLab(r,g,b){
   X=h(X);Y=h(Y);Z=h(Z);
   return [116*Y-16,500*(X-Y),200*(Y-Z)];
 }
-const PALETTE_LAB=PALETTE.map(c=>srgbToLab(c.r,c.g,c.b));
 function nearestColor(r,g,b){
   const lab=srgbToLab(r,g,b); let best=0,bestD=Infinity;
   for(let i=0;i<PALETTE.length;i++){
@@ -194,6 +228,15 @@ function transformGrid(){
 
 function colorForIndex(i){ return i===EMPTY || i>=PALETTE.length ? null : PALETTE[i].hex; }
 
+function drawEmptyMark(x,y,cs){
+  // 空位仅有的视觉标记（很淡的斜线）：观感色板里 4 号黑豆 #160e06 与旧空位底色 #17181b 几乎同色，
+  // 加斜线避免把黑豆误认成空位。不参与编码；下载 PNG 的空位仍是白底。 
+  ctx.save(); ctx.beginPath(); ctx.rect(x*cs+0.6,y*cs+0.6,cs-1.2,cs-1.2); ctx.clip();
+  ctx.strokeStyle='#3a4152'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(x*cs+5,y*cs+cs-5); ctx.lineTo(x*cs+cs-5,y*cs+5); ctx.stroke();
+  ctx.restore();
+}
+
 function renderOriented(){
   const g=transformGrid();
   // draw on 660x660 with slight gaps; each cell 22px
@@ -203,7 +246,7 @@ function renderOriented(){
   for(let y=0;y<N;y++) for(let x=0;x<N;x++){
     const idx=g[y*N+x], col=colorForIndex(idx);
     if(col){ ctx.fillStyle=col; ctx.fillRect(x*cs+0.6,y*cs+0.6,cs-1.2,cs-1.2); }
-    else { /* empty: subtle checker */ ctx.fillStyle='#17181b'; ctx.fillRect(x*cs+0.6,y*cs+0.6,cs-1.2,cs-1.2); }
+    else { /* empty: subtle hatch */ ctx.fillStyle='#17181b'; ctx.fillRect(x*cs+0.6,y*cs+0.6,cs-1.2,cs-1.2); drawEmptyMark(x,y,cs); }
   }
   // grid
   ctx.strokeStyle='rgba(0,0,0,.28)'; ctx.lineWidth=1;
@@ -211,7 +254,8 @@ function renderOriented(){
   // encode
   let s='';
   for(let i=0;i<CELLS;i+=3){
-    const v=(g[i]||31)|((g[i+1]??31)<<5)|((g[i+2]??31)<<10);
+    // 注意：索引 0（白）是有效豆色，不能用 `||31`（会把 0 误当空位）；必须 `??31` 只在 undefined 时补 31。
+    const v=(g[i]??31)|((g[i+1]??31)<<5)|((g[i+2]??31)<<10);
     s=v.toString(16).padStart(4,'0')+s;
   }
   codeEl.value='P:'+s;
@@ -220,17 +264,26 @@ function renderOriented(){
   for(const idx of g){ if(idx===EMPTY) empty++; else if(idx<PALETTE.length) counts[idx]++; }
   const used=counts.map((c,i)=>c?`${i}:${c}`:'').filter(Boolean).join('  ');
   const iw=sourceImage?sourceImage.naturalWidth:0, ih=sourceImage?sourceImage.naturalHeight:0;
-  $('imgInfo').textContent=sourceName?`已载入：${sourceName}（${iw}×${ih}）→ 30×30；用色：${used||'无'}；空位：${empty}`:'选一张图片开始（本工具不会上传图片）。';
+  $('imgInfo').textContent=sourceName?`当前色板：${paletteLabel()}；已载入：${sourceName}（${iw}×${ih}）→ 30×30；用色：${used||'无'}；空位：${empty}`:`选一张图片开始（本工具不会上传图片）。当前色板：${paletteLabel()}`;
 }
 
 function drawEmpty(){
   ctx.fillStyle='#0e0f12'; ctx.fillRect(0,0,preview.width,preview.height);
   ctx.strokeStyle='#2a2d35'; ctx.lineWidth=1;
   for(let i=0;i<=N;i++){ ctx.beginPath(); ctx.moveTo(i*22,0); ctx.lineTo(i*22,660); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*22); ctx.lineTo(660,i*22); ctx.stroke(); }
-  codeEl.value=''; $('imgInfo').textContent='选一张图片开始（本工具不会上传图片）。';
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++) drawEmptyMark(x,y,22);
+  codeEl.value=''; $('imgInfo').textContent='选一张图片开始（本工具不会上传图片）。当前色板：'+paletteLabel();
 }
 drawEmpty();
 
+$('colorMode').addEventListener('change', e=>{
+  paletteMode = e.target.value === 'raw' ? 'raw' : 'lit';
+  applyPaletteSelection();
+  rebuild(); // 按当前色板重新匹配并更新 P: 代码；已应用的方向/翻转保持不变
+  statusEl.textContent = paletteMode==='lit'
+    ? '已切换为「游戏内观感（房间灯光校准）」：预览与色板已更新，并按观感色重新匹配、更新 P: 代码。'
+    : '已切换为「原始色卡（材质原色）」：预览与色板已更新，并按原始色板重新匹配、更新 P: 代码。';
+});
 $('fit').addEventListener('change', rebuild);
 $('whiteEmpty').addEventListener('change', rebuild);
 $('flipH').addEventListener('click',()=>{orient.flipH=!orient.flipH; renderOriented();});

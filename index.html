@@ -68,6 +68,7 @@
         <button id="resetOri" class="small">重置方向</button>
       </div>
       <div class="hint" id="imgInfo">选一张图片开始（本工具不会上传图片）。</div>
+      <div class="small-note">预览使用拼豆台自带 16 色的原始材质色；游戏内受暖光/阴影影响看起来会略有偏差，以实际拼豆为准。已改用 CIELAB 感知色彩距离匹配，避免肤色/渐变偏色。</div>
       <div class="preview-wrap"><canvas id="preview" width="660" height="660"></canvas></div>
       <div id="status"></div>
       <div class="palette" id="palette"></div>
@@ -133,12 +134,22 @@ $('file').addEventListener('change', e=>{
   img.src=url;
 });
 
+function srgbToLab(r,g,b){
+  const f=v=>{v/=255; return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)};
+  let R=f(r),G=f(g),B=f(b);
+  let X=(R*0.4124564+G*0.3575761+B*0.1804375)/0.95047;
+  let Y=(R*0.2126729+G*0.7151522+B*0.0721750);
+  let Z=(R*0.0193339+G*0.1191920+B*0.9503041)/1.08883;
+  const h=v=>v>0.008856?Math.cbrt(v):(7.787*v+16/116);
+  X=h(X);Y=h(Y);Z=h(Z);
+  return [116*Y-16,500*(X-Y),200*(Y-Z)];
+}
+const PALETTE_LAB=PALETTE.map(c=>srgbToLab(c.r,c.g,c.b));
 function nearestColor(r,g,b){
-  let best=0,bestD=Infinity;
+  const lab=srgbToLab(r,g,b); let best=0,bestD=Infinity;
   for(let i=0;i<PALETTE.length;i++){
-    const c=PALETTE[i], dr=r-c.r, dg=g-c.g, db=b-c.b;
-    // weighted RGB distance (human eye approximation)
-    const d=2*dr*dr+4*dg*dg+3*db*db;
+    const c=PALETTE_LAB[i], dL=lab[0]-c[0], da=lab[1]-c[1], db=lab[2]-c[2];
+    const d=dL*dL+da*da+db*db;
     if(d<bestD){bestD=d;best=i;}
   }
   return best;

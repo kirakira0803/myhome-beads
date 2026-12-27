@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f9f8f2">
-<title>拼豆工坊 · MARD 221 色 · 30×30 / 60×60 图片转图纸</title>
+<title>拼豆工坊 · MARD 221 色 · 30×30 / 104×104 图片转图纸</title>
 <style>
 :root{color-scheme:light;--paper:#f9f8f2;--ink:#213c32;--green:#176449;--forest:#134c38;--soft:#eff7ef;--muted:#64756b;--rule:#e2e6dd;--apricot:#ffe6c8;--space:clamp(18px,2.6vh,25px);--pad:22px;--stage:clamp(364px,calc(100svh - 323px),570px)}
 *{box-sizing:border-box}
@@ -315,6 +315,26 @@ select:disabled,.sizes input:disabled+.choice{cursor:default;opacity:.65}
 @media(max-width:325px){
  .help svg{display:none}.brand svg{width:26px}
 }
+#size104+.choice strong{letter-spacing:0;font-size:clamp(15px,1.4vw,20px)}
+@media(max-width:900px){#size104+.choice strong{font-size:clamp(15px,3.5vw,18px)}}
+@media(max-width:360px){.sizes .choice{padding-inline:7px}#size104+.choice strong{font-size:14px}}
+#patternBox{grid-column:1/-1;min-width:0;padding:12px 14px 10px;background:#f6f9f3;border:1px solid #dfe9db;border-radius:13px}
+.patternNumber{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+#patternNumber{width:78px;height:36px;line-height:1.2;text-align:center;font:650 16px system-ui;color:var(--forest);background:white;border:1px solid #b8cdbe;border-radius:9px}
+#patternRange{display:block;width:100%;height:30px;margin:3px 0 5px;accent-color:var(--green);cursor:pointer}
+#patternPresets{display:grid;gap:5px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+#patternPresets button{color:var(--green);font-weight:650;min-height:33px;font-size:13px;border-radius:8px;border:1px solid #d6e0d4;background:white}
+#patternPresets button:hover{border-color:#629478}
+#patternPresets button[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+#patternInfo{margin-top:7px;line-height:1.5;font-variant-numeric:tabular-nums}
+#patternInfo.invalid{color:#a3311c}
+#patternNumber[aria-invalid=true]{border-color:#ad4229}
+#patternNumber:focus-visible,#patternRange:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#patternStamp{color:var(--green);font-weight:650}
+@media(min-width:601px) and (max-width:900px){#patternBox{grid-row:4}}
+@media(max-width:600px){#patternPresets button{min-height:38px}#patternBox{padding-inline:10px}}
+@media(max-width:350px){#patternPresets{gap:3px}#patternPresets button{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -368,9 +388,19 @@ select:disabled,.sizes input:disabled+.choice{cursor:default;opacity:.65}
     <legend>拼豆板尺寸</legend>
     <div class="sizes">
      <label><input id="size30" class="sr" type="radio" name="size" value="30" checked><span class="choice"><strong>30 × 30</strong><small>普通板 · P2:</small><svg><use href="#i-check"/></svg></span></label>
-     <label><input id="size60" class="sr" type="radio" name="size" value="60"><span class="choice"><strong>60 × 60</strong><small>超级板 · S2:</small><svg><use href="#i-check"/></svg></span></label>
+     <label><input id="size104" class="sr" type="radio" name="size" value="104"><span class="choice"><strong>104 × 104</strong><small>超级板 · S3:</small><svg><use href="#i-check"/></svg></span></label>
     </div>
    </fieldset>
+   <div id="patternBox">
+    <div class="line">
+     <label class="label" for="patternNumber">图案边长</label>
+     <label class="patternNumber"><input id="patternNumber" type="number" inputmode="numeric" min="1" max="30" step="1" value="30" aria-describedby="patternInfo">格</label>
+    </div>
+    <input id="patternRange" type="range" min="1" max="30" value="30" step="1" aria-label="图案边长" aria-describedby="patternInfo">
+    <div id="patternPresets" role="group" aria-label="常用图案边长"></div>
+    <p class="mini" id="patternInfo" role="status"></p>
+   </div>
+
    <label class="option"><span class="label">图片适配</span>
     <span class="select"><select id="fit">
      <option value="contain">完整适配</option><option value="cover">裁切填满</option><option value="stretch">拉伸填满</option>
@@ -385,7 +415,7 @@ select:disabled,.sizes input:disabled+.choice{cursor:default;opacity:.65}
       <option value="0.55">轻</option><option value="1" selected>标准</option><option value="1.45">强</option>
      </select><svg><use href="#i-down"/></svg></span>
     </label>
-    <p id="edgeHint" class="mini">增强相邻颜色的区分度。发丝和衣纹可试 60 × 60。</p>
+    <p id="edgeHint" class="mini">增强相邻颜色的区分度。发丝和衣纹可试 104 × 104。</p>
    </div>
    <details id="advanced">
     <summary><svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>高级选项<svg><use href="#i-down"/></svg></summary>
@@ -395,8 +425,8 @@ select:disabled,.sizes input:disabled+.choice{cursor:default;opacity:.65}
     <p class="mini">选色、预览和 PNG 图纸统一使用 MARD 221 色卡原色。</p>
     <div class="importBox">
       <label for="importCode">载入已有图纸</label>
-      <p class="mini">载入后会替换当前图片。旧版 P: 和 S: 会按相近色号转换。已有图纸保留色号，换成图片后可重新调整选色。</p>
-      <textarea id="importCode" rows="2" placeholder="粘贴 P2: 或 S2: 代码" spellcheck="false"></textarea>
+      <p class="mini">载入后会替换当前图片。旧版 P: 和 S: 会按相近色号转换。60 × 60 旧图纸（S2: 或 S:）居中放入超级板，四周各留 22 格。已有图纸保留色号，换成图片后可重新调整选色。</p>
+      <textarea id="importCode" rows="2" autocapitalize="off" autocorrect="off" placeholder="粘贴 P2: 或 S3: 代码" spellcheck="false"></textarea>
       <button class="minor" id="readCode">载入图纸</button>
       <p id="codeError" role="alert" hidden></p>
     </div>
@@ -430,7 +460,8 @@ select:disabled,.sizes input:disabled+.choice{cursor:default;opacity:.65}
     <button id="flipV" disabled><svg viewBox="0 0 24 24"><path d="M5 9 19 3v6Zm0 6 14 6v-6Z"/><path d="M2 12h20" stroke-dasharray="2 3"/></svg><span>垂直翻转</span></button>
     <button id="resetOri" disabled title="恢复图纸初始方向"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6M12 8v5l3 2"/></svg><span>复位</span></button>
    </div>
-   <p id="status" role="status" aria-live="polite">选择图片后自动生成代码</p>
+   <div><p id="patternStamp" class="mini"></p>
+   <p id="status" role="status" aria-live="polite">选择图片后自动生成代码</p></div>
   </div>
   <div class="actions">
    <button class="link" id="showCode" disabled aria-expanded="false" aria-controls="codeWrap">查看代码<svg><use href="#i-down"/></svg></button>
@@ -439,7 +470,7 @@ select:disabled,.sizes input:disabled+.choice{cursor:default;opacity:.65}
   </div>
   <div id="codeWrap" hidden>
    <label for="code" class="mini" id="codeLabel">图纸代码</label>
-   <textarea id="code" readonly spellcheck="false" aria-label="图纸代码"></textarea>
+   <textarea id="code" autocapitalize="off" autocorrect="off" readonly spellcheck="false" aria-label="图纸代码"></textarea>
   </div>
  </section>
  <section class="card colors" id="colors" aria-labelledby="colorsTitle">
@@ -479,13 +510,13 @@ select:disabled,.sizes input:disabled+.choice{cursor:default;opacity:.65}
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="line"><h2 id="guideTitle">在 VRChat 里使用图纸</h2><button class="icon" aria-label="关闭说明"><svg><use href="#i-close"/></svg></button></div>
  <ol>
-  <li>选择或拖入图片，选好板子尺寸。用小屋示例也可以试做一张。</li>
-  <li>确认方向和配色后复制代码。普通板用 <b>P2:</b>，60 × 60 超级板用 <b>S2:</b>。</li>
+  <li>先选板子，再调图案边长。超级板可选 1 至 104 格，普通板可选 1 至 30 格。图案居中，余下的格子留空。</li>
+  <li>确认方向和配色后复制代码。普通板用 <b>P2:</b>，104 × 104 超级板用 <b>S3:</b>。</li>
   <li>在客厅或阁楼的拼豆台打开对应的板子，将完整代码粘贴到代码框，选择载入或仅载入图纸。</li>
  </ol>
- <p>新版代码适用于 MARD 221 色拼豆台。旧图纸可在高级选项中载入。点拼豆或色卡上的色号，可以定位这张图里同色的所有豆子。</p>
+ <p>新版代码适用于 MARD 221 色拼豆台。旧图纸可在高级选项中载入。S3: 区分大小写，请连同末尾的 == 一起复制。点拼豆或色卡上的色号，可以定位这张图里同色的所有豆子。</p>
  <p>选色和图纸使用色卡原色，屏幕显示仅供参考。图片只在当前设备处理。</p>
- <p>完整适配会保留整张图片，裁切填满会从中心取景。头发、脸部和衣服的分界不清时，可调高轮廓强度，或改用 60 × 60。</p>
+ <p>完整适配会保留整张图片，裁切填满会从中心取景。头发、脸部和衣服的分界不清时，可调高轮廓强度，或改用 104 × 104。</p>
  <p>开启去白后，轮廓优先只去掉与图片边缘相连的近白区域。其他模式会移除所有近白细节。</p>
 </dialog>
 <dialog id="zoomDialog" aria-labelledby="zoomTitle">
@@ -847,24 +878,50 @@ function candidates(lab,mode,margin=0,white=0,gain=1){
   return edge?{best,index,choices:list.filter(x=>x[1]<=best+margin)}:index;
 }
 // 图纸码保留图片行列顺序。游戏在导入、导出时自行转换物理板的行号。
+const BIG_SIDE=104, BIG_COUNT=BIG_SIDE*BIG_SIDE, OLD_SIDE=60;
+const BASE64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function validByte(v){return Number.isInteger(v)&&v>=0&&(v<NUM_COLORS||v===EMPTY)}
 function encodeBeads(cells,n){
-  if(n!==30&&n!==60)throw new RangeError('图纸只能是 30×30 或 60×60。');
+  if(n!==30&&n!==BIG_SIDE)throw new RangeError('图纸只能是 30×30 或 104×104。');
   if((!Array.isArray(cells)&&!ArrayBuffer.isView(cells))||cells.length!==n*n)throw new RangeError('图纸格数与所选尺寸不符。');
-  const bytes=new Array(cells.length);
   for(let i=0;i<cells.length;i++){
-    const v=cells[i];
-    if(!Number.isInteger(v)||v<0||(v>=NUM_COLORS&&v!==EMPTY))throw new RangeError('第 '+(i+1)+' 格的色号无效。');
-    bytes[i]=v.toString(16).padStart(2,'0');
+    if(!validByte(cells[i]))throw new RangeError('第 '+(i+1)+' 格的色号无效。');
   }
-  return (n===30?'P2:':'S2:')+bytes.join('');
+  if(n===30)return 'P2:'+Array.from(cells,v=>v.toString(16).padStart(2,'0')).join('');
+  // 10,816 raw bytes in row order. Base64 is case-sensitive, with no wrapping.
+  const out=['S3:'];
+  for(let i=0;i<BIG_COUNT-1;i+=3){
+    const a=cells[i],b=cells[i+1],c=cells[i+2];
+    out.push(BASE64[a>>2],BASE64[(a&3)<<4|b>>4],BASE64[(b&15)<<2|c>>6],BASE64[c&63]);
+  }
+  const tail=cells[BIG_COUNT-1];
+  out.push(BASE64[tail>>2],BASE64[(tail&3)<<4],'==');
+  return out.join('');
+}
+function decodeSuper(s){
+  if(s.length!==14427)throw new Error('104 × 104 的 S3: 代码应为 14,427 个字符，含前缀和末尾的 ==。');
+  // The final quartet represents one byte. Reject non-zero padding bits as well as misplaced '='.
+  if(!/^[A-Za-z0-9+/]{14421}[AQgw]==$/.test(s.slice(3)))throw new Error('S3: 代码格式无效，请保留大小写和末尾的 ==。');
+  const cells=new Array(BIG_COUNT);
+  let i=0;
+  for(let p=3;p<s.length-4;p+=4){
+    const a=BASE64.indexOf(s[p]),b=BASE64.indexOf(s[p+1]),c=BASE64.indexOf(s[p+2]),d=BASE64.indexOf(s[p+3]);
+    cells[i++]=a<<2|b>>4;cells[i++]=(b&15)<<4|c>>2;cells[i++]=(c&3)<<6|d;
+  }
+  cells[i]=BASE64.indexOf(s[s.length-4])<<2|BASE64.indexOf(s[s.length-3])>>4;
+  for(let j=0;j<BIG_COUNT;j++){
+    if(!validByte(cells[j]))throw new Error('图纸码第 '+(j+1)+' 格的色号无效。');
+  }
+  return {cells,n:BIG_SIDE,legacy:false};
 }
 function decodeBeads(code){
   if(typeof code!=='string'||!code)throw new TypeError('请粘贴图纸代码。');
-  if(code.length>7400)throw new Error('内容过长，请只粘贴一张完整图纸。超级板代码共 7,203 个字符。');
+  if(code.length>15000)throw new Error('内容过长，请只粘贴一张完整图纸。超级板代码共 14,427 个字符。');
   const s=code.replace(/^[ \r\n\t]+|[ \r\n\t]+$/g,'');
+  if(s.startsWith('S3:'))return decodeSuper(s);
   const prefix=s.match(/^[PS]2?:/);
-  if(!prefix)throw new Error('请输入以 P2: 或 S2: 开头的代码，也支持旧版 P: 和 S:。');
-  const start=prefix[0].length, n=s[0]==='P'?30:60, modern=start===3;
+  if(!prefix)throw new Error('请输入以 P2: 或 S3: 开头的代码，也支持旧版 P:、S2: 和 S:。');
+  const start=prefix[0].length, n=s[0]==='P'?30:OLD_SIDE, modern=start===3;
   const expected=start+(modern?n*n*2:n*n/3*4);
   if(s.length!==expected)throw new Error(n+' × '+n+' 图纸码应为 '+expected+' 个字符，含前缀。');
   if(/[^0-9a-fA-F]/.test(s.slice(start)))throw new Error('图纸码正文只能包含十六进制数字。');
@@ -873,7 +930,7 @@ function decodeBeads(code){
   if(modern){
     for(let p=start;p<s.length;p+=2){
       const v=parseInt(s.slice(p,p+2),16);
-      if(v>=NUM_COLORS&&v!==EMPTY)throw new Error('图纸码第 '+(i+1)+' 格的色号无效。');
+      if(!validByte(v))throw new Error('图纸码第 '+(i+1)+' 格的色号无效。');
       cells[i++]=v;
     }
   }else{
@@ -886,6 +943,11 @@ function decodeBeads(code){
         cells[i++]=v===31?EMPTY:LEGACY_REMAP[v];
       }
     }
+  }
+  if(n===OLD_SIDE){
+    const expanded=new Array(BIG_COUNT).fill(EMPTY),margin=(BIG_SIDE-OLD_SIDE)/2;
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)expanded[(y+margin)*BIG_SIDE+x+margin]=cells[y*n+x];
+    return {cells:expanded,n:BIG_SIDE,legacy:!modern,centered:true};
   }
   return {cells,n,legacy:!modern};
 }
@@ -1207,7 +1269,7 @@ const convertBeads=(()=>{
    return quantize(out,n,mode);
  }
  function convert(image,n,{mode='edge',fit='contain',whiteEmpty=false,strength=1}={}){
-    if(![30,60].includes(n))throw Error('不支持的盘面尺寸');
+    if(!Number.isInteger(n)||n<1||n>BIG_SIDE)throw Error('不支持的盘面尺寸');
     const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
     if(!iw||!ih)throw Error('图片为空');
     const cvs=document.createElement('canvas'), ctx=cvs.getContext('2d',{willReadFrequently:true});
@@ -1215,7 +1277,9 @@ const convertBeads=(()=>{
     const old=mode==='hue';
     // Crop before reducing, so panoramas do not lose their centre detail.
     const sw=fit==='cover'?Math.min(iw,ih):iw,sh=fit==='cover'?sw:ih;
-    const scale=Math.min(1,2400/Math.max(sw,sh));
+    // Keep the sample buffer bounded when one cell covers almost the entire image.
+    const maxSide=mode==='art'?Math.min(2400,Math.max(320,n*96)):2400;
+    const scale=Math.min(1,maxSide/Math.max(sw,sh));
     const w=cvs.width=old?n:Math.max(1,Math.round(sw*scale));
     const h=cvs.height=old?n:Math.max(1,Math.round(sh*scale));
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -1242,7 +1306,7 @@ const convertBeads=(()=>{
     if(opt.mode==='edge')opt.strength=Number($('strength').value);
     return opt;
   }
-  const prefix=()=>n===60?'S2:':'P2:';
+  const prefix=()=>n===BIG_SIDE?'S3:':'P2:';
   const disabledIds=['copy','download','showCode','viewOriginal','viewResult','rot90','flipH','flipV','resetOri'];
   let n=30,source=null,filename='',base=null,grid=null,turns=0,mirror=false,counts=[],pending=0,url=null,notification;
   const emptyTip=/Mac|iPad|iPhone/.test(navigator.platform||'')?'拖入图片，或按 ⌘ + V 粘贴':'拖入图片，或按 Ctrl + V 粘贴';
@@ -1392,15 +1456,19 @@ const convertBeads=(()=>{
   $('readCode').onclick=()=>{
     const input=$('importCode');
     try{
-      const {n:size,cells,legacy}=decodeBeads(input.value);
-      const src=canvas(size),d=ctx(src);
-      cells.forEach((i,p)=>{if(i!==EMPTY){d.fillStyle=PALETTE_RAW_HEX[i];d.fillRect(p%size,Math.floor(p/size),1,1)}});
+      const {n:size,cells:decoded,legacy,centered}=decodeBeads(input.value);
+      const patternSize=centered?OLD_SIDE:size;
+      const margin=(size-patternSize)/2;
+      const cells=centered?Array.from({length:OLD_SIDE*OLD_SIDE},(_,i)=>decoded[(Math.floor(i/OLD_SIDE)+margin)*size+margin+i%OLD_SIDE]):decoded;
+      const src=canvas(patternSize),d=ctx(src);
+      cells.forEach((i,p)=>{if(i!==EMPTY){d.fillStyle=PALETTE_RAW_HEX[i];d.fillRect(p%patternSize,Math.floor(p/patternSize),1,1)}});
       reset();
-      $('size30').checked=size===30;$('size60').checked=size===60;
+      requested[size]=patternSize;
+      $('size30').checked=size===30;$('size104').checked=size===BIG_SIDE;
       $('matchMode').value='edge';$('fit').value='contain';$('whiteEmpty').checked=false;
       $('advanced').open=false;input.value='';
       load(src,legacy?'旧版图纸.png':'MARD 221 图纸.png',cells);
-      notify(legacy?'旧图纸已按相近色号转换。':'图纸已载入，色号保持不变。');
+      notify(centered?'旧图纸已居中，四周各留 22 格。':legacy?'旧图纸已按相近色号转换。':'图纸已载入，色号保持不变。');
     }catch(e){$('codeError').textContent=e.message;$('codeError').hidden=false}
   };
 
@@ -1467,7 +1535,9 @@ const convertBeads=(()=>{
   }
   let pinCache=[],pinKey=0;
   function paint(){
-    const c=$('preview'),d=ctx(c),k=c.width/n,inks=PALETTE_RAW_HEX;
+    const c=$('preview'),k=n===30?40:14,inks=PALETTE_RAW_HEX;
+    if(c.width!==n*k)c.width=c.height=n*k;
+    const d=ctx(c);
     if(k!==pinKey){pinCache=[];pinKey=k}
     const locate=marked>=0&&counts[marked]>0;
     d.clearRect(0,0,c.width,c.height);d.fillStyle='#f7f6ef';d.fillRect(0,0,c.width,c.height);
@@ -1482,6 +1552,11 @@ const convertBeads=(()=>{
         d.drawImage(pinCache[v],x,y);
         if(locate&&v===marked)disk(d,x+k/2,y+k/2,k*.075,textOn(inks[v]));
       }
+    }
+    if(drawnSize<n){
+      const edge=Math.floor((n-drawnSize)/2)*k;
+      d.strokeStyle='#567966';d.lineWidth=Math.max(1,k*.055);
+      d.setLineDash([k*.58,k*.42]);d.strokeRect(edge,edge,drawnSize*k,drawnSize*k);d.setLineDash([]);
     }
     $('preview').setAttribute('aria-label',n+' × '+n+' 拼豆图，'+$('status').textContent);
   }
@@ -1511,7 +1586,67 @@ const convertBeads=(()=>{
   function release(){
     if(url){URL.revokeObjectURL(url);url=null}
   }
+  // Remember each board's target independently. Only the active pattern is quantized.
+  const requested={30:30,104:104},numeric=$('patternNumber'),slider=$('patternRange');
+  let presetBoard=0,presetButtons=[],pendingSize=0,drawnSize=30;
+  function sizesUI(value,keepField){
+    numeric.max=slider.max=String(n);
+    if(!keepField)numeric.value=String(value);
+    slider.value=String(value);
+    numeric.setAttribute('aria-invalid','false');$('patternInfo').classList.remove('invalid');
+    if(presetBoard!==n){
+      const box=$('patternPresets');box.textContent='';presetButtons=[];presetBoard=n;
+      for(const amount of n===30?[10,15,20,25,30]:[30,50,60,70,80,104]){
+        const b=document.createElement('button');
+        b.textContent=amount;b.setAttribute('aria-label',amount+' × '+amount+' 格');
+        b.onclick=()=>{numeric.value=String(amount);setSize(numeric,true)};
+        presetButtons.push({amount,b});box.append(b);
+      }
+    }
+    for(const {amount,b} of presetButtons)b.setAttribute('aria-pressed',String(value===amount));
+    const gap=n-value,a=Math.floor(gap/2),b=gap-a;
+    const spacing=gap===0?'铺满整盘':a===b?'四周各留 '+a+' 格':'上、左各 '+a+' 格，下、右各 '+b+' 格';
+    $('patternInfo').textContent=value+' × '+value+' · '+spacing;
+  }
+  function setSize(el,commit){
+    clearTimeout(pendingSize);pendingSize=0;
+    const value=Number(el.value),valid=/^\d+$/.test(el.value)&&Number.isInteger(value)&&value>0&&value<=n;
+    if(!valid){
+      if(commit){
+        sizesUI(requested[n],false);
+        if(source)update();
+        notify('请输入 1 到 '+n+' 的整数，已恢复上次尺寸。');
+      }else{
+        numeric.setAttribute('aria-invalid','true');$('patternInfo').classList.add('invalid');
+        $('patternInfo').textContent='请输入 1 到 '+n+' 的整数。';
+        if(source){for(const id of disabledIds)$(id).disabled=true;showCode(false)}
+      }
+      return;
+    }
+    requested[n]=value;
+    sizesUI(value,el===numeric&&!commit);
+    if(!source){
+      $('patternStamp').textContent='图案 '+value+' × '+value+' · 整盘 '+n+' × '+n;
+      return;
+    }
+    if(commit){
+      if(drawnSize!==value||$('copy').disabled)update();
+      return;
+    }
+    // Let users scrub the slider and type multi-digit values without blocking the UI.
+    for(const id of disabledIds)$(id).disabled=true;
+    showCode(false);$('status').textContent='正在调整图案尺寸…';
+    pendingSize=setTimeout(()=>update(),180);
+  }
+  for(const el of [numeric,slider]){
+    el.oninput=()=>setSize(el,false);el.onchange=()=>setSize(el,true);
+  }
+  numeric.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setSize(numeric,true)}};
+
+
   function reset(message=''){
+    clearTimeout(pendingSize);pendingSize=0;
+    sizesUI(requested[n],false);
     ++pending;release();notify('');marked=-1;series='A';page=0;
     setImported(null);
     $('codeSearch').value='';$('codeError').hidden=true;source=null;filename='';base=grid=null;turns=0;mirror=false;
@@ -1523,12 +1658,13 @@ const convertBeads=(()=>{
     available(false);palette();
   }
   function orient(){
-    // Reflect first, then rotate. Left-composing each new action preserves click order.
-    const out=new Array(n*n);
+    // Orient within the target square before centering it. Even for odd margins
+    // the top/left padding is floor((board - pattern)/2) in image coordinates.
+    const size=drawnSize,offset=Math.floor((n-size)/2),out=new Array(n*n).fill(EMPTY);
     for(let i=0;i<base.length;i++){
-      let x=mirror?n-1-i%n:i%n,y=Math.floor(i/n);
-      for(let j=0;j<turns;j++){const t=x;x=n-1-y;y=t}
-      out[y*n+x]=base[i];
+      let x=mirror?size-1-i%size:i%size,y=Math.floor(i/size);
+      for(let j=0;j<turns;j++){const t=x;x=size-1-y;y=t}
+      out[(y+offset)*n+x+offset]=base[i];
     }
     return out;
   }
@@ -1539,22 +1675,35 @@ const convertBeads=(()=>{
     // are quantized. A scale change on a code uses ID blocks and can always be reverted.
     for(const id of ['fit','whiteEmpty','strength','matchMode'])$(id).disabled=!!input;
   }
-  function scalePattern(cells){
+  function scalePattern(cells,n){
     if(cells.length===n*n)return cells;
-    if(n===60)return Array.from({length:3600},(_,i)=>cells[Math.floor(i/120)*30+Math.floor(i%60/2)]);
-    return Array.from({length:900},(_,i)=>{
-      const origin=Math.floor(i/30)*120+(i%30)*2;
-      const four=[cells[origin],cells[origin+1],cells[origin+60],cells[origin+61]];
-      let count=-1,choice=EMPTY;
-      for(const c of four){
-        const votes=four.filter(v=>v===c).length;
-        if(votes>count||(votes===count&&choice===EMPTY)){choice=c;count=votes}
+    const src=Math.sqrt(cells.length),result=new Array(n*n);
+    // Use the centre of each new cell when enlarging. When reducing, count the
+    // exact overlap in a common integer coordinate system, never average IDs.
+    if(src<n){
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        result[y*n+x]=cells[Math.floor((y+.5)*src/n)*src+Math.floor((x+.5)*src/n)];
       }
-      return choice;
-    });
+      return result;
+    }
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const l=x*src,t=y*src,r=l+src,b=t+src,weights=new Map();
+      for(let v=Math.floor(t/n);v*n<b;v++)for(let u=Math.floor(l/n);u*n<r;u++){
+        const id=cells[v*src+u];
+        const area=(Math.min(r,(u+1)*n)-Math.max(l,u*n))*(Math.min(b,(v+1)*n)-Math.max(t,v*n));
+        weights.set(id,(weights.get(id)||0)+area);
+      }
+      let winner=EMPTY,high=-1;
+      for(const [id,value] of weights)if(value>high||(value===high&&winner===EMPTY)){winner=id;high=value}
+      result[y*n+x]=winner;
+    }
+    return result;
   }
   function update(resample=true){
-    n=$('size60').checked?60:30;
+    clearTimeout(pendingSize);pendingSize=0;
+    n=$('size104').checked?BIG_SIDE:30;
+    drawnSize=requested[n];sizesUI(drawnSize,false);
+    $('patternStamp').textContent='图案 '+drawnSize+' × '+drawnSize+' · 整盘 '+n+' × '+n;
     const edge=$('matchMode').value==='edge';
     $('strengthRow').hidden=!edge;
     $('whiteLabel').textContent=edge?'仅去除与边缘相连的近白背景':'近白色留空';
@@ -1562,8 +1711,8 @@ const convertBeads=(()=>{
     if(!source)return;
     try{
       notify('');$('code').value='';
-      if(resample){base=importedPattern?scalePattern(importedPattern):convertBeads(source,n,settings());marked=-1;page=0}
-      if(!base||base.length!==n*n)throw Error('grid length');
+      if(resample){base=importedPattern?scalePattern(importedPattern,drawnSize):convertBeads(source,drawnSize,settings());marked=-1;page=0}
+      if(!base||base.length!==drawnSize*drawnSize)throw Error('grid length');
       grid=orient();
       counts=Array(NUM_COLORS).fill(0);let empty=0;
       for(const i of grid){
@@ -1572,7 +1721,7 @@ const convertBeads=(()=>{
       const code=encodeBeads(grid,n),test=decodeBeads(code);
       if(!code.startsWith(prefix())||test.n!==n||test.cells.length!==grid.length||grid.some((v,i)=>v!==test.cells[i]))throw Error('code validation');
       $('status').textContent=empty===n*n?'整张图都是空位，请检查原图或留空设置':(n*n-empty)+' 颗 · '+counts.filter(Boolean).length+' 色 · '+empty+' 空位';
-      $('code').value=code;$('codeLabel').textContent=(n===60?'超级板':'普通板')+' · '+prefix()+' · '+code.length+' 个字符';
+      $('code').value=code;$('codeLabel').textContent=(n===BIG_SIDE?'超级板':'普通板')+' · 图案 '+drawnSize+' × '+drawnSize+' · '+prefix()+' · '+code.length+' 个字符';
       paint();available(true);palette();
     }catch(e){console.error(e);reset('生成失败，请换一张 PNG 或 JPG 图片再试。')}
   }
@@ -1626,7 +1775,7 @@ const convertBeads=(()=>{
     pick(files.find(f=>f.type.startsWith('image/'))||files[0]);
   });
   window.addEventListener('blur',dragEnd);
-  for(const id of ['fit','whiteEmpty','size30','size60','matchMode','strength'])$(id).onchange=()=>update();
+  for(const id of ['fit','whiteEmpty','size30','size104','matchMode','strength'])$(id).onchange=()=>update();
   $('rot90').onclick=()=>{turns=(turns+1)%4;update(false)};
   $('flipH').onclick=()=>{turns=(4-turns)%4;mirror=!mirror;update(false)};
   $('flipV').onclick=()=>{turns=(6-turns)%4;mirror=!mirror;update(false)};
@@ -1649,25 +1798,32 @@ const convertBeads=(()=>{
     }
   };
   function chart(){
-    const step=n===30?48:39,m=62,top=126,w=n*step+2*m,foot=top+n*step;
-    const used=counts.flatMap((qty,i)=>qty?[i]:[]),cols=n===30?9:13;
+    const step=n===30?48:31,m=62,top=126,w=n*step+2*m,foot=top+n*step;
+    const used=counts.flatMap((qty,i)=>qty?[i]:[]),cols=n===30?9:21;
     const rows=Math.ceil(used.length/cols);
     const c=canvas(w,foot+104+rows*52),d=ctx(c),inks=PALETTE_RAW_HEX;
     d.fillStyle='white';d.fillRect(0,0,c.width,c.height);d.textBaseline='middle';
     function label(s,x,y,size,color='#213c32',align='center',bold=false){
       d.font=(bold?'bold ':'')+size+'px "Microsoft YaHei",system-ui,sans-serif';d.fillStyle=color;d.textAlign=align;d.fillText(String(s),x,y);
     }
-    label('拼豆工坊   /   '+n+' × '+n+'   /   MARD 221 色'+(counts[CLEAR_BEAD]?'   ·   H1 透明豆':''),m,48,30,'#184c39','left',true);
+    label('拼豆工坊   /   '+n+' × '+n+'   /   图案 '+drawnSize+' × '+drawnSize+'   /   MARD 221 色'+(counts[CLEAR_BEAD]?'   ·   H1 透明豆':''),m,48,30,'#184c39','left',true);
     label($('status').textContent,w-m,48,22,'#53675b','right');
     for(let i=0;i<n;i++){
-      label(i+1,m+(i+.5)*step,top-24,15);label(i+1,m-26,top+(i+.5)*step,15);
+      const font=n===30?15:13;
+      label(i+1,m+(i+.5)*step,top-24,font);label(i+1,m-26,top+(i+.5)*step,font);
+      if(n===BIG_SIDE){
+        label(i+1,m+(i+.5)*step,foot+14,font);
+        label(i+1,w-m+26,top+(i+.5)*step,font);
+      }
     }
     for(let i=0;i<grid.length;i++)if(grid[i]!==EMPTY){
       const x=m+i%n*step,y=top+Math.floor(i/n)*step,col=inks[grid[i]];
       d.fillStyle=col;d.fillRect(x,y,step,step);label(COLOR_CODES[grid[i]],x+step/2,y+step/2,step*.36,textOn(col),'center',true);
     }
     for(let i=0;i<=n;i++){
-      d.beginPath();d.lineWidth=i%10===0?2.4:i%5===0?1.7:1;d.strokeStyle=i%5===0?'#64776b':'#c4cac4';
+      const section=n===BIG_SIDE&&i%26===0;
+      d.beginPath();d.lineWidth=section?2.7:i%10===0?2.1:i%5===0?1.65:1;
+      d.strokeStyle=section?'#284f40':i%5===0?'#64776b':'#c4cac4';
       d.moveTo(m+i*step,top);d.lineTo(m+i*step,foot);d.moveTo(m,top+i*step);d.lineTo(w-m,top+i*step);d.stroke();
     }
     label('本图用色   /   MARD 221 色卡原色',m,foot+41,22,'#184c39','left',true);
@@ -1685,7 +1841,16 @@ const convertBeads=(()=>{
     try{
       const a=document.createElement('a');
       a.download=(filename.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_')||'图纸')+'_'+n+'x'+n+'.png';
-      a.href=chart().toDataURL('image/png');document.body.append(a);a.click();a.remove();
+      const sheet=chart();
+      function save(url){a.href=url;document.body.append(a);a.click();a.remove()}
+      if(sheet.toBlob){
+        sheet.toBlob(blob=>{
+          sheet.width=sheet.height=1;
+          if(!blob){notify('浏览器无法生成这张图纸，请关闭其他标签页后重试。');return}
+          const url=URL.createObjectURL(blob);
+          try{save(url)}finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
+        },'image/png');
+      }else save(sheet.toDataURL('image/png'));
     }catch(e){notify('下载失败，请检查浏览器的下载权限。')}
   };
   $('help').onclick=()=>$('guide').showModal();
